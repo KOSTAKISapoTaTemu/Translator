@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ANOMALO TRANSLATOR - Text & Image</title>
+<style>
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: linear-gradient(135deg, #0f0f1f, #1a1a3a);
+  color: #eee;
+  margin: 0;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+h1 { font-size: 48px; font-weight: bold; margin-bottom: 5px; color: #00ffcc; text-shadow: 2px 2px 8px #000; }
+h2 { font-size: 20px; color: #aaa; margin-bottom: 20px; }
+textarea { width: 400px; height: 150px; background: #222; color: #0f0; border-radius: 12px; border: 2px solid #00ffcc; padding: 12px; font-size: 18px; resize: none; margin-bottom: 10px; }
+button { background: #00ffcc; color: #111; border: none; border-radius: 12px; padding: 10px 20px; font-size: 16px; margin: 5px; cursor: pointer; transition: all 0.2s; }
+button:hover { background: #00e6b8; transform: scale(1.05); }
+.container { display: flex; flex-direction: column; align-items: center; }
+.row { display: flex; flex-direction: column; align-items: center; margin-bottom: 15px; }
+.gif-container { display: flex; justify-content: space-between; width: 720px; margin-bottom: 20px; }
+.gif-container img { width: 150px; border-radius: 12px; border: 2px solid #00ffcc; }
+.image-box { display: flex; flex-direction: column; align-items: center; background: #111a2b; border-radius: 12px; border: 2px solid #00ffcc; padding: 15px; margin-top: 15px; }
+.image-box img { max-width: 300px; margin-top: 10px; border-radius: 12px; border: 2px solid #00ffcc; }
+</style>
+</head>
+<body>
+
+<h1>ANOMALO TRANSLATOR</h1>
+<h2>English ↔ Gibberish & Image Encryption</h2>
+
+<div class="gif-container">
+  <img src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExb2NqeWpwMHljOWs3Z2c0YXU0b3N5NzJ6ZXEzNjNncndsYzltcmdhbCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/cMFsuD31nlEJk808Li/giphy.gif" alt="Left GIF">
+  <img src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExMTB5MXE2ejM0MGpicGZkdXN4Nmw4bWZ4cG4zcDluYWtidTQwN2w5aCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/8rN9VXNb7dfU792YQt/giphy.gif" alt="Right GIF">
+</div>
+
+<div class="container">
+  <!-- Text translation -->
+  <div class="row">
+    <textarea id="english" placeholder="Type English here..."></textarea>
+    <button onclick="encode()">Encode →</button>
+  </div>
+
+  <div class="row">
+    <textarea id="gib" placeholder="Gibberish appears here..."></textarea>
+    <div>
+      <button onclick="decode()">← Decode</button>
+      <button onclick="copyGib()">Copy Gibberish</button>
+    </div>
+  </div>
+
+  <!-- Image encryption -->
+  <div class="image-box">
+    <input type="file" id="imgInput" accept="image/*">
+    <div>
+      <button onclick="encryptImage()">Encrypt Image →</button>
+      <button onclick="decryptImage()">← Decrypt Image</button>
+      <button onclick="copyGib()">Copy Encrypted</button>
+    </div>
+    <img id="preview" src="" alt="Preview will appear here">
+  </div>
+</div>
+
+<script>
+// Text gibberish maps
+const encMap = {"0":"◘","1":"◆","2":"✦","3":"▣","4":"◻","5":"⬟","6":"◙","7":"⬢","8":"◈","9":"⬣","a":"✶","b":"✹","c":"✸","d":"✺","e":"✵","f":"✳"};
+const decMap = {}; for (const k in encMap) decMap[encMap[k]] = k;
+
+// Text ↔ Gibberish
+const toHex = str => Array.from(new TextEncoder().encode(str)).map(c=>c.toString(16).padStart(2,"0")).join("");
+const fromHex = hex => new TextDecoder().decode(new Uint8Array(hex.match(/.{2}/g).map(h=>parseInt(h,16))));
+
+function encode(){
+  document.getElementById("gib").value = toHex(document.getElementById("english").value).split("").map(d=>encMap[d]).join("");
+}
+function decode(){
+  try {
+    const hex = document.getElementById("gib").value.split("").map(c=>decMap[c]||"").join("");
+    document.getElementById("english").value = fromHex(hex);
+  } catch(e){ alert("Invalid gibberish!"); }
+}
+
+// Copy gibberish
+function copyGib(){
+  const gib = document.getElementById("gib");
+  gib.select();
+  navigator.clipboard.writeText(gib.value).then(()=>alert("Copied!"));
+}
+
+// Image encryption (short version)
+function encryptImage(){
+  const f = document.getElementById("imgInput").files[0];
+  if(!f){ alert("Select an image first."); return; }
+  const r = new FileReader();
+  r.onload = e => document.getElementById("gib").value = e.target.result.split(",")[1];
+  r.readAsDataURL(f);
+}
+function decryptImage(){
+  const b64 = document.getElementById("gib").value.trim();
+  if(!b64){ alert("Gibberish empty!"); return; }
+  document.getElementById("preview").src = "data:image/png;base64," + b64;
+}
+</script>
+
+</body>
+</html>
